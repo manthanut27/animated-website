@@ -1,63 +1,90 @@
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
 import { useRef } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
 
-const Stairs = (props) => {
+const Stairs = ({ children }) => {
+  const { pathname } = useLocation()
+  const containerRef = useRef(null)
+  const overlayRef = useRef(null)
+  const pageRef = useRef(null)
+  const isFirstRender = useRef(true)
 
-    const currentPath = useLocation().pathname
+  useGSAP(
+    () => {
+      const overlay = overlayRef.current
+      const page = pageRef.current
+      if (!overlay || !page) return
 
-    const stairParentRef = useRef(null)
-    const pageRef = useRef(null)
+      const prefersReducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches
 
-    useGSAP(function () {
-        const tl = gsap.timeline()
-        tl.to(stairParentRef.current, {
-            display: 'block',
-        })
-        tl.from('.stair', {
-            height: 0,
-            stagger: {
-                amount: -0.2
-            }
-        })
-        tl.to('.stair', {
-            y: '100%',
-            stagger: {
-                amount: -0.25
-            }
-        })
-        tl.to(stairParentRef.current, {
-            display: 'none'
-        })
-        tl.to('.stair', {
-            y: '0%',
-        })
+      const columns = overlay.querySelectorAll('.stair-col')
+      gsap.killTweensOf([overlay, columns, page])
 
-        gsap.from(pageRef.current,{
-            opacity:0,
-            delay:1.3,
-            scale:1.2
-        })
-    }, [currentPath])
-    
+      // Skip heavy curtain sweep on initial load and when reduced motion is enabled
+      if (isFirstRender.current || prefersReducedMotion) {
+        isFirstRender.current = false
+        gsap.set(overlay, { display: 'none', pointerEvents: 'none' })
+        gsap.set(columns, { scaleY: 0 })
+        gsap.set(page, { opacity: 1, y: 0 })
+        return
+      }
 
-    return (
-        <div>
-            <div ref={stairParentRef} className='h-screen w-full fixed z-20 top-0'>
-                <div className='h-full w-full flex'>
-                    <div className='stair h-full w-1/5 bg-[#1f77b1]'></div>
-                    <div className='stair h-full w-1/5 bg-[#faede7]'></div>
-                    <div className='stair h-full w-1/5 bg-[#1f77b1]'></div>
-                    <div className='stair h-full w-1/5 bg-[#faede7]'></div>
-                    <div className='stair h-full w-1/5 bg-[#1f77b1]'></div>
-                </div>
-            </div>
-            <div ref={pageRef}>
-                {props.children}
-            </div>
-        </div>
-    )
+      const tl = gsap.timeline()
+      tl.set(overlay, { display: 'flex', pointerEvents: 'none' })
+        .fromTo(
+          columns,
+          { scaleY: 0, transformOrigin: 'top center' },
+          {
+            scaleY: 1,
+            duration: 0.24,
+            ease: 'power2.inOut',
+            stagger: { amount: 0.1, from: 'end' },
+          }
+        )
+        .to(columns, {
+          scaleY: 0,
+          transformOrigin: 'bottom center',
+          duration: 0.28,
+          ease: 'power3.out',
+          stagger: { amount: 0.1, from: 'start' },
+        })
+        .set(overlay, { display: 'none', pointerEvents: 'none' })
+
+      gsap.fromTo(
+        page,
+        { opacity: 0.25, y: 8 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.36,
+          delay: 0.18,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        }
+      )
+    },
+    { scope: containerRef, dependencies: [pathname] }
+  )
+
+  return (
+    <div ref={containerRef} className="relative min-h-screen w-full">
+      <div
+        ref={overlayRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-30 hidden"
+      >
+        <div className="stair-col h-full w-1/5 border-r border-[var(--border-subtle)] bg-[#111112]" />
+        <div className="stair-col h-full w-1/5 border-r border-[var(--border-subtle)] bg-[#18181a]" />
+        <div className="stair-col h-full w-1/5 border-r border-[var(--border-subtle)] bg-[#131315]" />
+        <div className="stair-col h-full w-1/5 border-r border-[var(--border-subtle)] bg-[#18181a]" />
+        <div className="stair-col h-full w-1/5 bg-[#111112]" />
+      </div>
+      <div ref={pageRef}>{children}</div>
+    </div>
+  )
 }
 
 export default Stairs
