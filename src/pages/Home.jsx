@@ -7,6 +7,7 @@ import Video from '../componets/Home/Video'
 import HomeTop from '../componets/Home/HomeTop'
 import HomeBottom from '../componets/Home/HomeBottom'
 import HeroWebGL from '../componets/Home/HeroWebGL'
+import HeroBackgroundWebGL from '../componets/Home/HeroBackgroundWebGL'
 
 const HERO_CARDS = [
   {
@@ -123,21 +124,27 @@ const Home = () => {
       ref={homeRef}
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[var(--bg-deep)]"
     >
-      {/* Background film loop */}
+      {/* Background film loop + animated WebGL darkroom field */}
       <div className="pointer-events-none fixed inset-0 z-0">
-        <Video isPlaying={isPlaying} isMuted={isMuted} />
+        <Video isPlaying={isPlaying} isMuted={isMuted} className="opacity-35" />
+        <HeroBackgroundWebGL
+          isPlaying={isPlaying}
+          activeIndex={activeIndex}
+          isHovering={hoveredIndex !== null}
+          className="absolute inset-0 h-full w-full"
+        />
         {/* Neutral darkroom scrim for crisp typography and WebGL plate separation */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[rgba(17,17,18,0.52)]"
+          className="absolute inset-0 bg-[rgba(17,17,18,0.28)]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[rgba(17,17,18,0.68)] via-[rgba(17,17,18,0.34)] to-[rgba(17,17,18,0.88)]"
+          className="absolute inset-0 bg-gradient-to-b from-[rgba(17,17,18,0.68)] via-[rgba(17,17,18,0.24)] to-[rgba(17,17,18,0.88)]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[rgba(17,17,18,0.68)] via-transparent to-[rgba(17,17,18,0.28)]"
+          className="absolute inset-0 bg-gradient-to-r from-[rgba(17,17,18,0.72)] via-[rgba(17,17,18,0.14)] to-[rgba(17,17,18,0.28)]"
         />
       </div>
 
