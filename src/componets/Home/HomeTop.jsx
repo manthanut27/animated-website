@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Pause, Play, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, Orbit, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 
 const HomeTop = ({ isPlaying, onTogglePlay, isMuted, onToggleMute }) => {
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-28 sm:px-6 sm:pt-32 lg:px-10 lg:pt-36">
+    <div className="flex w-full flex-col gap-6 lg:gap-7">
       <div className="home-enter flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[var(--text-secondary)]">
         <span className="inline-flex items-center gap-2 font-mono-tabular text-[var(--text-primary)]">
           <span className="text-[var(--accent)]">Reel 01</span>
@@ -12,17 +12,20 @@ const HomeTop = ({ isPlaying, onTogglePlay, isMuted, onToggleMute }) => {
           </span>
           <span>{isPlaying ? 'Playing' : 'Paused'}</span>
         </span>
-        <span className="hidden h-3 w-px bg-[var(--border-strong)] sm:inline-block" aria-hidden="true" />
+        <span
+          className="hidden h-3 w-px bg-[var(--border-strong)] sm:inline-block"
+          aria-hidden="true"
+        />
         <span className="text-[var(--text-secondary)]">
           Seasonal field archive · Japan
         </span>
       </div>
 
-      <div className="max-w-3xl">
-        <h1 className="home-enter font-display text-[clamp(2.35rem,6vw,4.75rem)] leading-[1.03] tracking-tight text-[var(--text-primary)]">
+      <div className="max-w-xl">
+        <h1 className="home-enter font-display text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.04] tracking-tight text-[var(--text-primary)]">
           Quiet landscapes and motion studies
         </h1>
-        <p className="home-enter mt-5 max-w-xl text-[15px] leading-[1.6] text-[var(--text-secondary)] sm:text-[16px]">
+        <p className="home-enter mt-5 max-w-lg text-[15px] leading-[1.6] text-[var(--text-secondary)] sm:text-[16px]">
           An observational archive of shifting canopy light, still water, and
           warm slate terrain collected across reels and contact-sheet plates.
         </p>
@@ -45,7 +48,7 @@ const HomeTop = ({ isPlaying, onTogglePlay, isMuted, onToggleMute }) => {
         </Link>
 
         <div
-          className="ml-0 flex items-center gap-2 sm:ml-2"
+          className="ml-0 flex items-center gap-2 sm:ml-1"
           role="group"
           aria-label="Background reel controls"
         >
@@ -78,6 +81,11 @@ const HomeTop = ({ isPlaying, onTogglePlay, isMuted, onToggleMute }) => {
           </button>
         </div>
       </div>
+
+      <p className="home-enter inline-flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+        <Orbit size={14} strokeWidth={1.5} className="shrink-0 text-[var(--accent)]" aria-hidden="true" />
+        <span>Hover a frame to spin the 3D loop</span>
+      </p>
     </div>
   )
 }
